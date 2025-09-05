@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Layout Generator</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            background-color: #f9fafb;
+            color: #111827;
+        }
+
+        /* Layout utilities */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .items-end { align-items: flex-end; }
+        .justify-start { justify-content: flex-start; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-end { justify-content: flex-end; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-5 { gap: 1.25rem; }
+        .gap-6 { gap: 1.5rem; }
+        .grow { flex-grow: 1; }
+        .shrink-0 { flex-shrink: 0; }
+
+        /* Spacing */
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .m-2 { margin: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mt-1 { margin-top: 0.25rem; }
+
+        /* Sizing */
+        .w-full { width: 100%; }
+        .w-1\/2 { width: 50%; }
+        .h-full { height: 100%; }
+        .min-h-screen { min-height: 100vh; }
+        .h-6 { height: 1.5rem; }
+
+        /* Colors */
+        .bg-white { background-color: #ffffff; }
+        .bg-gray-50 { background-color: #f9fafb; }
+        .bg-gray-100 { background-color: #f3f4f6; }
+        .bg-gray-200 { background-color: #e5e7eb; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-900 { color: #111827; }
+        .text-red-600 { color: #dc2626; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-gray-300 { border-color: #d1d5db; }
+
+        /* Borders */
+        .border { border-width: 1px; border-style: solid; }
+        .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+        .border-r { border-right-width: 1px; border-right-style: solid; }
+        .rounded { border-radius: 0.25rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+
+        /* Typography */
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-base { font-size: 1rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+
+        /* Shadows */
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+
+        /* Form elements */
+        input, textarea, select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            color: #374151;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-outline:hover {
+            background-color: #f3f4f6;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Cards */
+        .card {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            width: 100%;
+        }
+
+        .tab-list {
+            display: flex;
+            background-color: #f3f4f6;
+            border-radius: 0.5rem;
+            padding: 0.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .tab-trigger {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .tab-trigger.active {
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        /* Grid */
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+        /* Overflow */
+        .overflow-auto { overflow: auto; }
+
+        /* Position */
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+
+        /* Template specific styles */
+        .template-container {
+            background: white;
+            width: 795px;
+            min-height: 1024px;
+            position: relative;
+        }
+
+        .template-content {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            width: 795px;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .template-section {
+            width: 100%;
+            padding: 0 30px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: flex-end;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+        }
+
+        .contact-row {
+            display: flex;
+            gap: 2px;
+            align-items: flex-start;
+        }
+
+        .contact-label {
+            color: #1d2720;
+        }
+
+        .contact-value {
+            color: black;
+        }
+
+        .title-section {
+            background: #617777;
+            border-radius: 5px;
+            padding: 0;
+            padding-bottom: 5px;
+        }
+        .placeholder {
+            width: 120px;
+            height: 50px;
+  background:#e5e7eb;
+  border:1px dashed #9ca3af;
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#9ca3af;
+  margin:0 auto 20px;
+}
+
+
+.placeholder-footer {
+    width: 120px;
+    height: 50px;
+  background:#e5e7eb;
+  border:1px dashed #9ca3af;
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#9ca3af;
+  margin:0 auto 20px;
+}
+
+        .title-header{
+       
+  
+    border-radius: 5px;
+    padding-bottom: 70px !important;
+    padding: 10px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+        }
+
+        .title-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 24px;
+            color: white;
+            z-index: 1;
+            position: relative;
+        }
+
+        .disclaimer-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+            color: white;
+            text-align: justify;
+            width: 725px;
+            margin: 0 auto;
+        }
+
+        .intro-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+            color: black;
+            text-align: justify;
+            padding: 0 5px;
+        }
+
+        .feature-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 9px;
+        }
+
+        .feature-header {
+            height: 30px;
+        }
+
+        .feature-header-cell {
+            background: #f7f7f7;
+            border-radius: 0px;
+            padding: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 10px;
+            color: #333d33;
+            text-align: left;
+        }
+
+        .feature-header-cell:first-child {
+            border-radius: 5px!important; 
+        }
+        .feature-header-cell:last-child {
+            border-radius: 5px!important; 
+        }
+        .feature-row {
+            background: #f7f7f7;
+            border-radius: 5px;
+        }
+
+        .feature-Category {
+
+            align-content: flex-start;
+
+
+      
+  
+background-color: #e7e7e7;
+
+    background-size: cover;
+    border-radius: 5px;
+    padding: 10px;
+    padding-top: 10px;
+    margin-top: 0px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 10px;
+    color: #333d33;
+    width: 75px;
+    background-position: bottom;
+
+    position: relative; 
+
+}
+
+        .feature-details {
+            padding: 5px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            color: black;
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: rgba(17, 17, 17, 0.5);
+            margin: 25px 0;
+        }
+
+        /* Layout styles */
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 81px);
+        }
+
+        .editor-panel {
+            background: white;
+            overflow: auto;
+        }
+
+        .preview-panel {
+            background: #f3f4f6;
+            overflow: auto;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem 1.5rem;
+        }
+
+        .view-toggle {
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            padding: 0.25rem;
+            display: flex;
+        }
+
+        .view-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .view-btn.active {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.25rem;
+        }
+
+        .separator {
+            width: 1px;
+            height: 1.5rem;
+            background: #d1d5db;
+        }
+
+        .logo-container {
+            display: inline-grid;
+            grid-template-columns: max-content;
+            grid-template-rows: max-content;
+            place-items: start;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 12px;
+            color: #1d2720;
+        }
+
+        .section-subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+            color: black;
+            text-align: justify;
+        }
+
+        .update-badge {
+            background: #f7f7f7;
+            border-radius: 55px;
+            padding: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .update-indicator {
+            background: #addc91;
+            border-radius: 60px;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .update-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 9px;
+            color: black;
+            padding-right: 10px;
+        }
+
+        .activation-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+            color: black;
+            text-align: justify;
+            padding: 0 10px;
+        }
+
+        .activation-date {
+            color: #0c401c;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 735px;
+        }
+
+        .company-info {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            align-items: flex-start;
+        }
+
+        .company-address {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+            color: black;
+        }
+
+        .social-icons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .social-icon {
+            background: #addc91;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+
+        .website-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 10px;
+            color: black;
+        }
+
+        /* Form grid layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .feature-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .json-editor {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+            min-height: 400px;
+            resize: vertical;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            
+            .editor-panel, .preview-panel {
+                width: 100% !important;
+            }
+            
+            .template-container {
+                transform: scale(0.8);
+                transform-origin: top left;
+            }
+        }
+
+
+        .logo-company{
+            width: 150px;
+        }
+
+
+        .icon-padding{
+            margin-right: 5px!important;
+
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gray-50">
+        <!-- Header -->
+        <div class="header">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-semibold text-gray-900">Dynamic Layout Generator</h1>
+                    <p class="text-sm text-gray-600 mt-1">Create and customize layouts with real-time updates</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="view-toggle">
+                        <button class="view-btn " data-view="editor">
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                            </svg>
+                            Editor
+                        </button>
+                        <button class="view-btn active" data-view="both">
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"></path>
+                            </svg>
+                            Both
+                        </button>
+                        <button class="view-btn" data-view="preview">
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                            Preview
+                        </button>
+                    </div>
+                    <div class="separator"></div>
+                    <button class="btn btn-outline btn-sm" onclick="exportTemplate()">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Export
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="main-layout">
+            <!-- Editor panel -->
+            <div id="editor-panel" class="editor-panel w-1/2 border-r border-gray-200">
+                <div class="p-6">
+                    <div class="tabs">
+                        <div class="tab-list">
+                            <!-- <button class="tab-trigger active" data-tab="form">Form Editor</button> -->
+                            <!-- <button class="tab-trigger" data-tab="json">JSON Editor</button> -->
+                        </div>
+                        
+                        <div id="form-tab" class="tab-content active">
+                            <!-- Contact Information -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h3 class="card-title">Contact Information</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="form-grid mb-4">
+                                        <div class="form-group">
+                                            <label for="Company">Company</label>
+                                            <input type="text" id="Company" value="Company X">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="preparedBy">Prepared By</label>
+                                            <input type="text" id="preparedBy" value="IT Team">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="date">Date</label>
+                                        <input type="text" id="date" value="10 Oct 2025">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h3 class="card-title">Content</h3>
+                                </div>
+                                <div class="card-content">
+                                   <div class="form-group mb-4">
+                                        <label for="title">Title</label>
+                                        <input type="text" id="title" value="Welcome to My Report Generator">
+                                    </div>
+                                  
+                                  
+                                 
+                                   
+                                </div>
+                            </div>
+
+                            <!-- Feature Changes -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="card-title">Feature Changes</h3>
+                                        <button class="btn btn-primary btn-sm" onclick="addFeature()">Add Feature</button>
+                                    </div>
+                                </div>
+                                <div class="card-content" id="features-container">
+                                    <!-- Features will be generated here -->
+                                </div>
+                            </div>
+
+                            <!-- Company Information -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Company Information</h3>
+                                </div>
+                                <div class="card-content">
+                                    
+                                    <div class="form-group mb-4">
+                                        <label for="address">Address</label>
+                                        <input type="text" id="address" value="Address">
+                                    </div>
+                                    <!-- <div class="form-group">
+                                        <label for="website">Website</label>
+                                        <input type="text" id="website" value="company.com.sa">
+                                    </div> -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview panel -->
+            <div id="preview-panel" class="preview-panel w-1/2">
+                <div class="p-6 flex justify-center">
+                    <div id="template-preview" class="shadow-lg">
+                        <!-- Template will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <script>
+        // Default template data
+        let templateData = {
+            contactInfo: {
+                Company: "Company X",
+                preparedBy: "IT Team",
+                date: "10 Oct 2025"
+            },
+            title: "Welcome to My Report Generator",
+            disclaimer: "This is a demo report layout. The information shown here is for presentation purposes only and does not represent real data.",
+            introText: "This report template is generated dynamically to showcase how content, features, and layout can be customized. You can easily replace this placeholder text with your own information, project details, or organizational updates.",
+            activationDate: "July 10, 2025",
+            featureChanges: [
+                {
+                    Category: "Authentication",
+                    featureType: "Security",
+                    Details: "Added two-factor authentication support",
+                    Items: 7,
+                    Note: "No change"
+                },
+                {
+                    Category: "Authentication",
+                    featureType: "Security 2",
+                    Details: "Enabled real-time email & SMS alerts",
+                    Items: 3,
+                    Note: "No change"
+                },
+                {
+                    Category: "API",
+                    featureType: "Enhancement",
+                    Details: "Expanded REST API endpoints for developers",
+                    Items: 41,
+                    Note: "No change"
+                },
+              
+            ],
+            companyInfo: {
+                name: "Wejdan Co",
+                address: "Address",
+            }
+        };
+
+        // Current view state
+        let currentView = 'both';
+
+        // Initialize the application
+        function init() {
+            renderFeatures();
+            
+            renderTemplate();
+            setupEventListeners();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // View toggle buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const view = e.target.closest('button').dataset.view;
+                    setActiveView(view);
+                });
+            });
+
+            // Tab buttons
+            document.querySelectorAll('.tab-trigger').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tab = e.target.dataset.tab;
+                    setActiveTab(tab);
+                });
+            });
+
+            // Form inputs
+            document.getElementById('Company').addEventListener('input', (e) => updateTemplateData('contactInfo.Company', e.target.value));
+            document.getElementById('preparedBy').addEventListener('input', (e) => updateTemplateData('contactInfo.preparedBy', e.target.value));
+            document.getElementById('date').addEventListener('input', (e) => updateTemplateData('contactInfo.date', e.target.value));
+            document.getElementById('title').addEventListener('input', (e) => updateTemplateData('title', e.target.value));
+            document.getElementById('subtitle').addEventListener('input', (e) => updateTemplateData('subtitle', e.target.value));
+            document.getElementById('disclaimer').addEventListener('input', (e) => updateTemplateData('disclaimer', e.target.value));
+            document.getElementById('introText').addEventListener('input', (e) => updateTemplateData('introText', e.target.value));
+            document.getElementById('activationDate').addEventListener('input', (e) => updateTemplateData('activationDate', e.target.value));
+            document.getElementById('companyName').addEventListener('input', (e) => updateTemplateData('companyInfo.name', e.target.value));
+            document.getElementById('address').addEventListener('input', (e) => updateTemplateData('companyInfo.address', e.target.value));
+            document.getElementById('website').addEventListener('input', (e) => updateTemplateData('companyInfo.website', e.target.value));
+
+            // JSON editor
+          
+        }
+
+        // Set active view
+        function setActiveView(view) {
+            currentView = view;
+            
+            // Update button states
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.view === view) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update panel visibility
+            const editorPanel = document.getElementById('editor-panel');
+            const previewPanel = document.getElementById('preview-panel');
+
+            if (view === 'editor') {
+                editorPanel.style.display = 'block';
+                editorPanel.className = 'editor-panel w-full border-r border-gray-200';
+                previewPanel.style.display = 'none';
+            } else if (view === 'preview') {
+                editorPanel.style.display = 'none';
+                previewPanel.style.display = 'block';
+                previewPanel.className = 'preview-panel w-full';
+            } else {
+                editorPanel.style.display = 'block';
+                editorPanel.className = 'editor-panel w-1/2 border-r border-gray-200';
+                previewPanel.style.display = 'block';
+                previewPanel.className = 'preview-panel w-1/2';
+            }
+        }
+
+        // Set active tab
+        function setActiveTab(tab) {
+            // Update button states
+            document.querySelectorAll('.tab-trigger').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.tab === tab) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update tab content visibility
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tab + '-tab').classList.add('active');
+
+           
+        }
+
+        // Update template data
+        function updateTemplateData(path, value) {
+            const keys = path.split('.');
+            let current = templateData;
+            
+            for (let i = 0; i < keys.length - 1; i++) {
+                if (!current[keys[i]]) current[keys[i]] = {};
+                current = current[keys[i]];
+            }
+            
+            current[keys[keys.length - 1]] = value;
+            
+           
+            renderTemplate();
+        }
+
+        // Update from JSON
+       
+
+        // Update JSON editor
+      
+
+        // Update form fields from data
+        function updateFormFields() {
+            document.getElementById('Company').value = templateData.contactInfo.Company;
+            document.getElementById('preparedBy').value = templateData.contactInfo.preparedBy;
+            document.getElementById('date').value = templateData.contactInfo.date;
+            document.getElementById('title').value = templateData.title;
+            document.getElementById('subtitle').value = templateData.subtitle;
+            document.getElementById('disclaimer').value = templateData.disclaimer;
+            document.getElementById('introText').value = templateData.introText;
+            document.getElementById('activationDate').value = templateData.activationDate;
+            document.getElementById('companyName').value = templateData.companyInfo.name;
+            document.getElementById('address').value = templateData.companyInfo.address;
+            document.getElementById('website').value = templateData.companyInfo.website;
+        }
+
+        // Render features
+        function renderFeatures() {
+            const container = document.getElementById('features-container');
+            container.innerHTML = '';
+            
+            templateData.featureChanges.forEach((feature, index) => {
+                const featureDiv = document.createElement('div');
+                featureDiv.className = 'feature-item';
+                featureDiv.innerHTML = `
+                    <div class="feature-header-row">
+                        <span class="badge">Feature ${index + 1}</span>
+                        <button class="btn btn-danger btn-sm" onclick="removeFeature(${index})">Remove</button>
+                    </div>
+                    <div class="form-grid mb-4">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" value="${feature.Category}" onchange="updateFeature(${index}, 'Category', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <input type="text" value="${feature.featureType}" onchange="updateFeature(${index}, 'featureType', this.value)">
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label>Details</label>
+                        <textarea rows="2" onchange="updateFeature(${index}, 'Details', this.value)">${feature.Details}</textarea>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Items</label>
+                            <input type="number" value="${feature.Items}" onchange="updateFeature(${index}, 'Items', parseInt(this.value) || 0)">
+                        </div>
+                        <div class="form-group">
+                            <label>Note</label>
+                            <input type="text" value="${feature.Note}" onchange="updateFeature(${index}, 'Note', this.value)">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(featureDiv);
+            });
+        }
+
+        // Add feature
+        function addFeature() {
+            const newFeature = {
+                Category: "New Category",
+                featureType: "New Feature",
+                Details: "Details of the new feature",
+                Items: 1,
+                Note: "No Note"
+            };
+            templateData.featureChanges.push(newFeature);
+            renderFeatures();
+           
+            renderTemplate();
+        }
+
+        // Remove feature
+        function removeFeature(index) {
+            templateData.featureChanges.splice(index, 1);
+            renderFeatures();
+            
+            renderTemplate();
+        }
+
+        // Update feature
+        function updateFeature(index, field, value) {
+            templateData.featureChanges[index][field] = value;
+           
+            renderTemplate();
+        }
+
+        // Create logo SVG
+        function createLogoSVG() {
+            return `
+                <div class="logo-container">
+                    <div class="placeholder">Logo Placeholder</div>
+
+                </div>
+            `;
+        }
+
+        // Render template
+        function renderTemplate() {
+            const container = document.getElementById('template-preview');
+            
+            // Group features by Category
+            const groupedFeatures = templateData.featureChanges.reduce((acc, feature) => {
+                if (!acc[feature.Category]) {
+                    acc[feature.Category] = [];
+                }
+                acc[feature.Category].push(feature);
+                return acc;
+            }, {});
+
+            container.innerHTML = `
+                <div class="template-container">
+                    <div class="template-content">
+                        <div class="template-section">
+                            <!-- Header -->
+                            <div class="flex items-center justify-between mb-5" style="    margin-bottom: 30px;">
+                                ${createLogoSVG()}
+                                <div class="contact-info">
+                                    <div class="contact-row">
+                                        <span class="contact-label">Company:</span>
+                                        <span class="contact-value">${templateData.contactInfo.Company}</span>
+                                    </div>
+                                    <div class="contact-row">
+                                        <span class="contact-label">Prepared by:</span>
+                                        <span class="contact-value">${templateData.contactInfo.preparedBy}</span>
+                                    </div>
+                                    <div class="contact-row">
+                                        <span class="contact-label">Date:</span>
+                                        <span class="contact-value">${templateData.contactInfo.date}</span>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+
+                            <!-- Title Section -->
+                            <div class="title-section mb-6">
+                                <div class="title-header">
+                                    <div class="title-text">${templateData.title}</div>
+                                </div>
+                                <div class="disclaimer-text">${templateData.disclaimer}</div>
+                            </div>
+
+                            <!-- Intro Text -->
+                            <div class="intro-text mb-6" style="    margin-top: 10px;
+">${templateData.introText}</div>
+
+                            <!-- Divider -->
+                            <div class="divider"></div>
+
+                            <!-- Features Section -->
+                            <div class="mb-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div>
+                                        <div class="section-title">Feature Changes Table:</div>
+                                        <div class="section-subtitle">Below is a summary of the most relevant changes applicable to your environment:</div>
+                                    </div>
+                                   
+                                </div>
+
+                                <!-- Feature Table -->
+                                <table class="feature-table">
+                                    <thead>
+                                        <tr class="feature-header">
+                                            <th class="feature-header-cell" style="width: 75px;">Category</th>
+                                            <th class="feature-header-cell" style="width: 120px;">Type</th>
+                                            <th class="feature-header-cell" style="width: 200px;">Details</th>
+                                            <th class="feature-header-cell" style="width: 60px;">Items</th>
+                                            <th class="feature-header-cell">Note</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${Object.entries(groupedFeatures).map(([Category, features]) => `
+                                            <tr class="feature-row">
+                                                <td class="feature-Category" rowspan="${features.length}">${Category}</td>
+                                                <td class="feature-details">${features[0].featureType}</td>
+                                                <td class="feature-details">${features[0].Details.replace(/\\n/g, '<br>')}</td>
+                                                <td class="feature-details">${features[0].Items}</td>
+                                                <td class="feature-details">${features[0].Note}</td>
+                                            </tr>
+                                            ${features.slice(1).map(feature => `
+                                                <tr class="feature-row">
+                                                    <td class="feature-details">${feature.featureType}</td>
+                                                    <td class="feature-details">${feature.Details.replace(/\\n/g, '<br>')}</td>
+                                                    <td class="feature-details">${feature.Items}</td>
+                                                    <td class="feature-details">${feature.Note}</td>
+                                                </tr>
+                                            `).join('')}
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+
+                                
+                            </div>
+                        </div>
+
+                       
+  
+  
+  
+  
+  
+  
+
+
+
+                       
+
+
+
+                    </div>
+
+                     <!-- Background Image Area -->
+                        <div style="position: absolute; bottom: 0; left: 0; width: 100%;">
+
+     
+    
+
+  <footer class="footer" style="  margin-top: 30px;  margin-bottom: 20px; margin-left: 50px; ">
+    <div class=" container" style="        display: flex
+;
+    flex-direction: column;
+    align-items: flex-start;">
+ <div class="logo-container">
+                    <div class="placeholder-footer">Logo Placeholder</div>
+
+                </div>
+
+ <div class="">
+    <p class="company-address" style="    margin-top: 10px;">${templateData.companyInfo.address}</p>
+     </div>
+     
+     
+     </div>
+    <div class="container" style="    display: flex
+;
+    align-items: center;
+    justify-content: space-between;">
+
+     
+    <div class="socials" style="    display: flex
+;
+    align-items: center;">
+     
+
+       <a class="company-address" style="     color:black" href="https://XX.com.sa">XX.com.sa</a>
+     
+    </div>
+   
+    </div>
+  </footer> 
+  
+  
+  </div>
+
+                </div>
+
+
+            `;
+        }
+
+                // Initialize the application when the page loads
+        // Export template as PNG (single authoritative version)
+function exportTemplate() {
+  try {
+    const el = document.querySelector('#template-preview .template-container') ||
+               document.getElementById('template-preview');
+    if (!el) { alert('Nothing to export yet.'); return; }
+
+    html2canvas(el, {
+      scale: 10,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      allowTaint: true,
+      windowWidth: el.scrollWidth,
+      windowHeight: el.scrollHeight
+    }).then((canvas) => {
+      canvas.toBlob((blob) => {
+        if (!blob) { alert('Export failed.'); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `template-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    }).catch((err) => {
+      console.error(err);
+      alert('Export error: ' + (err && err.message ? err.message : err));
+    });
+  } catch (err) {
+    console.error(err);
+    alert('Export error: ' + (err && err.message ? err.message : err));
+  }
+}
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
